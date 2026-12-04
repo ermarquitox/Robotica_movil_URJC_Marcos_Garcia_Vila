@@ -1,473 +1,576 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Práctica 5 · Mapa probabilístico en almacén · Robótica Móvil URJC</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 5 · Mapa probabilístico en almacén · Robótica Móvil URJC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --bg-soft: #111827;
+            --card: #151b2e;
+            --accent: #00e0b8;
+            --accent-2: #7c5cff;
+            --text: #e6edf7;
+            --muted: #94a3b8;
+            --border: rgba(124, 92, 255, 0.18);
+            --border-soft: rgba(255, 255, 255, 0.08);
+        }
 
-    :root {
-      --bg: #070a12;
-      --card: rgba(255, 255, 255, 0.035);
-      --card-hover: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #e6e9f0;
-      --muted: #9aa4b8;
-      --accent-1: #6366f1;
-      --accent-2: #06b6d4;
-      --accent-3: #a855f7;
-      --good: #22c55e;
-      --warn: #f59e0b;
-      --bad:  #ef4444;
-    }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
-    html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.7;
+            padding: 2rem 1.25rem 4rem;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.15), transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(0, 224, 184, 0.12), transparent 45%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
-        radial-gradient(800px 500px at 90% 0%, rgba(6, 182, 212, 0.14), transparent 60%),
-        radial-gradient(700px 600px at 50% 110%, rgba(168, 85, 247, 0.12), transparent 60%);
-      z-index: -1;
-      pointer-events: none;
-    }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 75%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    /* ---------- HERO ---------- */
-    .hero {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 60px 24px 30px;
-      text-align: center;
-    }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+        }
 
-    .back-link {
-      display: inline-block;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      margin-bottom: 30px;
-      padding: 8px 16px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      transition: 0.25s;
-    }
-    .back-link:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.25);
-      background: var(--card);
-    }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
 
-    .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent-2);
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.25);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
+        .back:hover {
+            color: var(--accent);
+            border-color: var(--border);
+            background: rgba(0, 224, 184, 0.05);
+            transform: translateX(-3px);
+        }
 
-    h1 {
-      font-size: clamp(1.8rem, 4.5vw, 3rem);
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-    }
+        .back span { font-size: 1.1rem; }
 
-    .grad {
-      background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(0, 224, 184, 0.08);
+            border: 1px solid rgba(0, 224, 184, 0.25);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 1.05rem;
-      max-width: 700px;
-      margin: 0 auto;
-    }
+        .badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
 
-    /* ---------- CONTENEDOR ---------- */
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 20px 24px 80px;
-    }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
 
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px;
-      margin-bottom: 26px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: 0.3s;
-    }
-    section:hover {
-      border-color: rgba(255, 255, 255, 0.14);
-      background: var(--card-hover);
-    }
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5.5vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 20%, var(--accent) 60%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-    h2 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      letter-spacing: -0.01em;
-    }
-    h2::before {
-      content: '';
-      width: 6px;
-      height: 24px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
-      flex-shrink: 0;
-    }
+        section {
+            margin-bottom: 3rem;
+            animation: fadeUp 0.6s ease both;
+        }
 
-    p { color: #c2cadb; margin-bottom: 16px; }
-    p:last-child { margin-bottom: 0; }
+        section:nth-child(2) { animation-delay: 0.05s; }
+        section:nth-child(3) { animation-delay: 0.1s; }
+        section:nth-child(4) { animation-delay: 0.15s; }
+        section:nth-child(5) { animation-delay: 0.2s; }
 
-    strong { color: #fff; font-weight: 600; }
-    em { color: #d6dcea; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    code {
-      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-      font-size: 0.86em;
-      background: rgba(99, 102, 241, 0.12);
-      color: #a5b4fc;
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid rgba(99, 102, 241, 0.18);
-    }
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
 
-    ul { margin: 0 0 16px 0; padding-left: 22px; }
-    li { color: #c2cadb; margin-bottom: 8px; }
-    li::marker { color: var(--accent-2); }
+        h2::before {
+            content: "";
+            width: 4px;
+            height: 1.4rem;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2));
+            box-shadow: 0 0 12px rgba(0, 224, 184, 0.5);
+        }
 
-    /* ---------- VIDEO LINK (inline en el flujo del desarrollo) ---------- */
-    .video-link {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      padding: 20px 24px;
-      border-radius: 14px;
-      text-decoration: none;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(6, 182, 212, 0.08));
-      border: 1px solid var(--border);
-      transition: 0.3s;
-      margin: 12px 0 22px;
-    }
-    .video-link:hover {
-      border-color: rgba(99, 102, 241, 0.5);
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.14));
-      transform: translateY(-2px);
-    }
-    .video-link-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #fff;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
-    }
-    .video-link-text { display: flex; flex-direction: column; flex: 1; }
-    .video-link-title { color: var(--text); font-weight: 600; font-size: 1rem; }
-    .video-link-sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-    .video-link-arrow { color: var(--muted); font-size: 1.25rem; transition: 0.3s; }
-    .video-link:hover .video-link-arrow { color: var(--accent-2); transform: translateX(4px); }
+        h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
 
-    .video-link--low .video-link-icon {
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
-    }
-    .video-link--low:hover { border-color: rgba(34, 197, 94, 0.5); }
-    .video-link--low:hover .video-link-arrow { color: var(--good); }
+        p {
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
 
-    .video-link--mid .video-link-icon {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
-    }
-    .video-link--mid:hover { border-color: rgba(245, 158, 11, 0.5); }
-    .video-link--mid:hover .video-link-arrow { color: var(--warn); }
+        p strong { color: var(--text); font-weight: 600; }
 
-    .video-link--high .video-link-icon {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
-    }
-    .video-link--high:hover { border-color: rgba(239, 68, 68, 0.5); }
-    .video-link--high:hover .video-link-arrow { color: var(--bad); }
+        .card {
+            background: linear-gradient(135deg, var(--card), var(--bg-soft));
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 1.75rem 1.9rem;
+            margin-bottom: 1rem;
+        }
 
-    /* ---------- FOOTER ---------- */
-    footer {
-      text-align: center;
-      padding: 0 24px 60px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    footer .author { color: #fff; font-weight: 600; }
-    footer .dot { margin: 0 8px; opacity: 0.4; }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15em 0.45em;
+            border-radius: 6px;
+            background: rgba(124, 92, 255, 0.12);
+            border: 1px solid rgba(124, 92, 255, 0.2);
+            color: #c4b5fd;
+        }
 
-    @media (max-width: 600px) {
-      .hero { padding: 40px 18px 20px; }
-      .container { padding: 10px 16px 60px; }
-      section { padding: 22px; }
-      h2 { font-size: 1.2rem; }
-      .video-link { padding: 16px; gap: 14px; }
-      .video-link-icon { width: 46px; height: 46px; font-size: 1.05rem; }
-    }
-  </style>
+        .math {
+            font-style: italic;
+            color: var(--accent);
+            font-family: 'Space Grotesk', serif;
+        }
+
+        /* Vídeos */
+        .videos-grid {
+            display: grid;
+            gap: 1.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .video-item { display: flex; flex-direction: column; }
+
+        .video-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.65rem;
+            padding-left: 0.15rem;
+        }
+
+        .video-label::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .video-wrap {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #000;
+            box-shadow: 0 20px 40px -20px rgba(0, 224, 184, 0.25);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .video-wrap:hover {
+            border-color: rgba(0, 224, 184, 0.4);
+            box-shadow: 0 24px 48px -20px rgba(0, 224, 184, 0.4);
+        }
+
+        .video-wrap::before {
+            content: "";
+            display: block;
+            padding-top: 56.25%;
+        }
+
+        .video-wrap video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #000;
+        }
+
+        .video-caption {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-top: 0.85rem;
+            padding-left: 0.25rem;
+        }
+
+        .highlight {
+            padding: 1.5rem 1.75rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(124, 92, 255, 0.08), rgba(0, 224, 184, 0.06));
+            border-left: 3px solid var(--accent);
+        }
+
+        .highlight p:last-child { margin-bottom: 0; }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-soft);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        footer .author { display: flex; align-items: center; gap: 0.6rem; }
+
+        footer .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #0a0e1a;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        footer a:hover { border-bottom-color: var(--accent); }
+
+        @media (max-width: 560px) {
+            .card { padding: 1.4rem 1.25rem; }
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <a class="back" href="../">
+            <span>←</span> Volver al inicio
+        </a>
 
-  <!-- ===================== HERO ===================== -->
-  <header class="hero">
-    <a href="../index.html" class="back-link">← Volver al inicio</a>
-    <div class="badge">Práctica 5</div>
-    <h1>Mapa <span class="grad">probabilístico</span> en un almacén industrial</h1>
-    <p class="subtitle">Gridmap con sensor láser · Modelo sensorial y regla de Bayes · Robótica Móvil URJC</p>
-  </header>
-
-  <main class="container">
-
-    <!-- ===================== OBJETIVOS ===================== -->
-    <section>
-      <h2>Objetivos de la práctica</h2>
-      <p>
-        En esta práctica se nos pide programar un robot equipado con sensor laser y con autolocalización
-        (<code>HAL.getOdom</code>) para que se construya un mapa de ocupación probabilístico, en forma de rejilla,
-        de la nave industrial en la que se encuentra.
-      </p>
-      <p>Para ello hay que:</p>
-      <ul>
-        <li>
-          <strong>(a)</strong> programar un algoritmo de exploración (visitando zonas no exploradas) que haga
-          navegar al robot deambulando por el entorno para cubrir su totalidad, y
-        </li>
-        <li>
-          <strong>(b)</strong> programar el algoritmo de construcción del gridmap probabilístico.
-        </li>
-      </ul>
-      <p>
-        La construcción del mapa incluirá el modelo probabilístico sensorial y la combinación de evidencias
-        siguiendo la regla de Bayes. El sensor láser apenas se abre angularmente, de modo que la geometría axial
-        es buena aproximación. Incorpora también mecanismos de saturación vistos en clase para que la inercia
-        probabilística no sea excesiva.
-      </p>
-    </section>
-
-    <!-- ===================== DESARROLLO ===================== -->
-    <section>
-      <h2>Desarrollo</h2>
-
-      <p>
-        Para comenzar, ya que el robot tiene 360 valores en su láser, pero no sabía cuál de ellos apunta hacia
-        delante, lo comprobé visualmente sobre el mapa. Así vi que el haz 0 apunta al frente, el 90 a la
-        izquierda, el 180 hacia atrás y el 270 a la derecha. Por tanto el ángulo de cada haz respecto al mundo
-        es <code>robot_yaw + radians(i)</code>, sin ningún desfase. Además con esto averigüé el rango que usaremos
-        para detectar obstáculos en frente. Todo esto usando <code>getOdom()</code> en lugar de
-        <code>getPose3d()</code>, claro.
-      </p>
-
-      <p>
-        Una vez ya sabía cómo calcular el ángulo, ya podía calcular la posición de cada distancia detectada por
-        el láser respecto a la posición del robot. Y mi primera idea para la construcción del mapa del sensor fue
-        limitar la distancia máxima a 4, es decir, si el valor es mayor que 4 metros, lo trato como un haz de 4
-        metros sin obstáculo. Entonces, un <code>for</code> iba recorriendo los valores del láser y guardando la
-        posición calculada respecto al robot en una lista. Y para ver cómo se formaba el círculo de detección
-        láser alrededor del robot, asigné el valor 255 a cada posición de <code>distances</code> en el array
-        numpy del mapa inicializado a 100 (gris).
-      </p>
-
-      <p>
-        Así se veía una circunferencia blanca de 4 m de radio, pero el problema vino al intentar ver el relleno
-        del círculo. Traté de recorrer cada uno de los haces partiendo del punto detectado hasta el robot con un
-        <code>for</code>, pero al medir la distancia en metros, cada iteración estaba tan separada que se
-        formaban círculos concéntricos, no un relleno.
-      </p>
-
-      <p>
-        Entonces utilicé la función <code>cv2.line()</code>, que recorre el haz entero dado un pixel de inicio y
-        uno final, y les atribuye un valor. Por tanto poniendo cada haz a 255 se generaba un círculo blanco de 4
-        m alrededor de la posición del robot. Ahora había que construir el mapa probabilístico.
-      </p>
-
-      <p>
-        Limité el alcance a 3 metros, ya que un pequeño error en la orientación del robot desplaza más un impacto
-        cuanto más lejos esté, así que las medidas lejanas son las que más ensucian el mapa. Con un alcance menor,
-        el mapa se construye con las medidas más fiables.
-      </p>
-
-      <p>
-        Para el mapa probabilístico creé un array <code>prob_grid</code> del mismo tamaño que el mapa donde cada
-        celda guarda su estado en log-odds, que es <code>log(p / (1 - p))</code>. Con esta representación aplicar
-        la regla de Bayes es simplemente sumar la evidencia de cada medida. Al principio pensé en inicializar la
-        rejilla a 0.5, porque esa es la probabilidad de una celda desconocida, pero al guardar log-odds el valor
-        correcto es <code>log(0.5 / 0.5) = log(1) = 0</code>. También la creé primero con enteros, pero como voy a
-        sumar decimales y negativos, tuve que usar <code>float32</code>.
-      </p>
-
-      <p>
-        Elegí una probabilidad para las celdas ocupadas (<code>p_occ</code>) y otra para las libres
-        (<code>p_free</code>), y las paso a log-odds con la fórmula anterior, de modo que <code>l_occ</code> es
-        positivo y <code>l_free</code> negativo. La celda libre debe pesar menos que la ocupada, porque cada celda
-        libre es atravesada por muchos haces y en muchos escaneos, mientras que la celda donde rebota el haz
-        recibe un solo impacto. Por eso <code>p_free</code> está más cerca de 0.5 que <code>p_occ</code>. Probé
-        varios valores y me quedé con <code>p_occ = 0.85</code> y <code>p_free = 0.45</code>. Para la saturación
-        limito la rejilla con <code>np.clip()</code> entre -5 y 5, para así evitar que se acumule tanto una
-        evidencia que sea irreversible si cambia algo.
-      </p>
-
-      <p>
-        En cada iteración creo una máscara temporal vacía, <code>scanned</code>. Dibujo en ella con
-        <code>cv2.line</code> cada haz, y marco con 0 las celdas de los obstáculos, para que la línea de un haz
-        vecino no reste evidencia a una pared. Después sumo <code>l_occ</code> a las celdas de los obstáculos y
-        <code>l_free</code> a las celdas marcadas en la máscara, y limito con el clip. Para mostrarlo, paso la
-        rejilla a un valor entre 0 y 1 con <code>(prob_grid - L_MIN) / (L_MAX - L_MIN)</code> y lo convierto a
-        gris con <code>(1 - proporción) * 255</code>, de modo que las celdas ocupadas salen oscuras, las libres
-        claras y las desconocidas grises.
-      </p>
-
-      <p>
-        Con esto el mapa se acumulaba, pero las paredes salían como líneas negras enmarañadas y, cuando el robot
-        se alejaba de una pared, esta se arrastraba dejando líneas paralelas. Fui probando cambios uno a uno.
-        Primero leí <code>HAL.getOdom()</code> una sola vez por iteración, ya que lo llamaba tres veces y el robot
-        se movía entre una llamada y otra. Después hice que el mapa solo se actualice cuando el robot avanza y no
-        cuando gira, porque al girar el error de orientación es mayor. Pero el arrastre seguía. Lo que lo resolvió
-        fue la velocidad. A 1.5 apenas mejoraba, pero a 0.3 casi desapareció, y además las paredes salían algo
-        más gruesas y estables, porque se toman muchos más escaneos por metro recorrido.
-      </p>
-
-      <p>
-        Supongo que el láser y la odometría no se leen exactamente en el mismo instante, y a más velocidad esa
-        diferencia produce un error de posición mayor. Por tanto el robot avanza a 0.3.
-      </p>
-
-      <p>
-        Para tratar de reducir un poco el error de la odometría, o sobre todo el impacto en el dibujo, después de
-        cada giro no actualizo el mapa durante 10 iteraciones. Utilizo un contador, para no meter escaneos tomados
-        mientras el robot aún está rotando por inercia.
-      </p>
-
-      <p>
-        Para la exploración, mi idea inicial era que el robot fuera hacia zonas no exploradas. Pensé en dividir el
-        láser en izquierda y derecha, contar en <code>prob_grid</code> las casillas desconocidas de cada lado y
-        girar hacia el lado con más, y también en buscar fronteras entre lo explorado y lo desconocido. Pero
-        resultaba muy enrevesado y no conseguí algo que funcionara bien. También probé un deambular aleatorio
-        como el de la práctica 1, pero no funcionó bien. Por tanto me quedé con un recorrido sistemático que no
-        usa el mapa para decidir adónde ir.
-      </p>
-
-      <p>
-        Tiene 4 estados distintos: <code>RUNNING</code>, <code>SPINNING</code>, <code>RUNNING_SIDE</code> y
-        <code>SPINNING2</code>. Los realiza en bucle. Si está en cualquiera de los dos <code>RUNNING</code>, al
-        detectar un objeto en el rango delantero a cierta distancia, para y comienza a girar 90º. Al parar de
-        girar pasa a <code>RUNNING_SIDE</code>, que es un paso lateral de 1 m, vuelve a girar y luego pasa a
-        <code>RUNNING</code> de nuevo. Para evitar que dé vueltas en el mismo sitio, cada vez que pasa de
-        <code>SPINNING2</code> a <code>RUNNING</code> se invierte el sentido de giro, así hace eses.
-      </p>
-
-      <p>
-        El problema era que los giros no llegaban a 90 grados exactos y el robot iba algo torcido, con el error
-        acumulándose en cada giro. Probé a girar hasta un rumbo absoluto con un control proporcional, pero apenas
-        mejoraba. Lo que funcionó mucho mejor fue reducir la velocidad angular al acercarse al ángulo final. Giro
-        a 0.75 hasta los 80 grados y a partir de ahí a 0.05 hasta los 85, donde pasa a 0.02, así el robot casi no
-        se pasa prácticamente antes de frenar.
-      </p>
-
-      <p>
-        Aquí está el video de demostración con el ruido bajo en la odometría. Es el escaneo completo en velocidad x4.
-      </p>
-      <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.mp4" target="_blank" rel="noopener noreferrer" class="video-link video-link--low">
-        <span class="video-link-icon">▶</span>
-        <span class="video-link-text">
-          <span class="video-link-title">Ruido bajo en la odometría</span>
-          <span class="video-link-sub">Escaneo completo · se abre en una pestaña nueva</span>
+        <span class="badge">
+            <span class="dot"></span>
+            Práctica 05 · Robótica Móvil
         </span>
-        <span class="video-link-arrow">→</span>
-      </a>
 
-      <p>Este es el ruido medio en también acelerado:</p>
-      <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.1.mp4" target="_blank" rel="noopener noreferrer" class="video-link video-link--mid">
-        <span class="video-link-icon">▶</span>
-        <span class="video-link-text">
-          <span class="video-link-title">Ruido medio en la odometría</span>
-          <span class="video-link-sub">Escaneo completo · se abre en una pestaña nueva</span>
-        </span>
-        <span class="video-link-arrow">→</span>
-      </a>
+        <h1>Práctica 5: Robot que se construye un mapa (de rejilla y probabilístico) en un almacén industrial</h1>
 
-      <p>Y por último el ruido alto acelerado igualmente:</p>
-      <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.2.mp4" target="_blank" rel="noopener noreferrer" class="video-link video-link--high">
-        <span class="video-link-icon">▶</span>
-        <span class="video-link-text">
-          <span class="video-link-title">Ruido alto en la odometría</span>
-          <span class="video-link-sub">Escaneo completo · se abre en una pestaña nueva</span>
-        </span>
-        <span class="video-link-arrow">→</span>
-      </a>
+        <!-- OBJETIVOS -->
+        <section>
+            <h2>Objetivos de la práctica</h2>
+            <div class="card">
+                <p>
+                    En esta práctica se nos pide programar un robot equipado con sensor laser y con autolocalización
+                    (<code>HAL.getOdom()</code>) para que se construya un mapa de ocupación probabilístico, en forma de
+                    rejilla, de la nave industrial en la que se encuentra.
+                </p>
+                <p>Para ello hay que:</p>
+                <p>
+                    <strong>(a)</strong> programar un algoritmo de exploración (visitando zonas no exploradas) que haga
+                    navegar al robot deambulando por el entorno para cubrir su totalidad y <strong>(b)</strong> programar
+                    el algoritmo de construcción del gridmap probabilístico.
+                </p>
+                <p style="margin-bottom: 0;">
+                    La construcción del mapa incluirá el modelo probabilístico sensorial y la combinación de evidencias
+                    siguiendo la regla de Bayes. El sensor láser apenas se abre angularmente, de modo que la geometría
+                    axial es buena aproximación. Incorpora también mecanismos de saturación vistos en clase para que la
+                    inercia probabilística no sea excesiva.
+                </p>
+            </div>
+        </section>
 
-      <p>
-        Como se puede ver, cuanto más ruido peor se genera el mapa, como es de esperar. Esto es porque, como se
-        ve en el vídeo, el robot piensa que está en la posición blanca con esa orientación, aunque su posición
-        real es la naranja. Esto hace que dibuje el mapa respecto a la orientación errónea. Cuanto más ruido más
-        diferencia. Además afecta mucho a la navegación porque para girar y avanzar una distancia en específico
-        usa la odometría, lo cual si tiene mucho ruido, hace que falle mucho.
-      </p>
-    </section>
+        <!-- DESARROLLO -->
+        <section>
+            <h2>Desarrollo</h2>
 
-    <!-- ===================== CONCLUSIÓN ===================== -->
-    <section>
-      <h2>Conclusión</h2>
-      <p>
-        A pesar de no haber podido implementar una navegación mejor, creo que he cumplido con el objetivo, ya que
-        se crea de forma correcta el mapa probabilístico, además de que he podido ver bien cómo afecta el ruido
-        en la odometría.
-      </p>
-    </section>
+            <h3>1 · Geometría del sensor láser</h3>
+            <p>
+                Para comenzar, ya que el robot tiene 360 valores en su láser, pero no sabía cuál de ellos apunta hacia
+                delante, lo comprobé visualmente sobre el mapa. Así vi que el haz 0 apunta al frente, el 90 a la
+                izquierda, el 180 hacia atrás y el 270 a la derecha. Por tanto el ángulo de cada haz respecto al mundo
+                es <code>robot_yaw + radians(i)</code>, sin ningún desfase. Además con esto averigüé el rango que
+                usaremos para detectar obstáculos en frente. Todo esto usando <code>getOdom()</code> en lugar de
+                <code>getPose3d()</code>, claro.
+            </p>
 
-    <!-- ===================== ENTREGA ===================== -->
-    <section>
-      <h2>Entrega</h2>
-      <p>Adjunto el archivo python en el aula virtual.</p>
-    </section>
+            <h3>2 · Primera visualización del escaneo</h3>
+            <p>
+                Una vez ya sabía como calcular el ángulo, ya podía calcular la posición de cada distancia detectada por
+                el láser respecto a la posición del robot. Y mi primera idea para la construcción del mapa del sensor
+                fue limitar la distancia máxima a 4, es decir, si el valor es mayor que 4 metros, lo trato como un haz
+                de 4 metros sin obstáculo. Entonces, un <code>for</code> iba recorriendo los valores del láser y
+                guardando la posición calculada respecto al robot en una lista. Y para ver cómo se formaba el círculo
+                de detección láser alrededor del robot, asigné el valor 255 a cada posición de
+                <code>distances</code> en el array numpy del mapa inicializado a 100 (gris).
+            </p>
+            <p>
+                Así se veía una circunferencia blanca de 4 m de radio, pero el problema vino al intentar ver el
+                relleno del círculo. Traté de recorrer cada uno de los haces partiendo del punto detectado hasta el
+                robot con un <code>for</code>, pero al medir la distancia en metros, cada iteración estaba tan
+                separada que se formaban círculos concéntricos, no un relleno.
+            </p>
 
-  </main>
+            <h3>3 · Del relleno al cv2.line y al alcance de 3 m</h3>
+            <p>
+                Entonces utilicé la función <code>cv2.line()</code>, que recorre el haz entero dado un pixel de inicio
+                y uno final, y les atribuye un valor. Por tanto poniendo cada haz a 255 se generaba un círculo blanco
+                de 4 m alrededor de la posición del robot. Ahora había que construir el mapa probabilístico.
+            </p>
+            <p>
+                Limité el alcance a 3 metros, ya que un pequeño error en la orientación del robot desplaza más un
+                impacto cuanto más lejos esté, así que las medidas lejanas son las que más ensucian el mapa. Con un
+                alcance menor, el mapa se construye con las medidas más fiables.
+            </p>
 
-  <!-- ===================== FOOTER ===================== -->
-  <footer>
-    <p>
-      Hecho por <span class="author">Marcos García Vila</span>
-      <span class="dot">·</span>
-      3º Ingeniería Robótica Software
-    </p>
-  </footer>
+            <h3>4 · Mapa probabilístico con log-odds</h3>
+            <p>
+                Para el mapa probabilístico creé un array <code>prob_grid</code> del mismo tamaño que el mapa donde
+                cada celda guarda su estado en <strong>log-odds</strong>, que es
+                <code>log(p / (1 - p))</code>. Con esta representación aplicar la regla de Bayes es simplemente sumar
+                la evidencia de cada medida. Al principio pensé en inicializar la rejilla a 0.5, porque esa es la
+                probabilidad de una celda desconocida, pero al guardar log-odds el valor correcto es
+                <code>log(0.5 / 0.5) = log(1) = 0</code>. También la creé primero con enteros, pero como voy a sumar
+                decimales y negativos, tuve que usar <code>float32</code>.
+            </p>
+            <p>
+                Elegí una probabilidad para las celdas ocupadas (<code>p_occ</code>) y otra para las libres
+                (<code>p_free</code>), y las paso a log-odds con la fórmula anterior, de modo que <code>l_occ</code> es
+                positivo y <code>l_free</code> negativo. La celda libre debe pesar menos que la ocupada, porque cada
+                celda libre es atravesada por muchos haces y en muchos escaneos, mientras que la celda donde rebota el
+                haz recibe un solo impacto. Por eso <code>p_free</code> está más cerca de 0.5 que <code>p_occ</code>.
+                Probé varios valores y me quedé con <code>p_occ = 0.85</code> y <code>p_free = 0.45</code>. Para la
+                saturación limito la rejilla con <code>np.clip()</code> entre -5 y 5, para así evitar que se acumule
+                tanto una evidencia que sea irreversible si cambia algo.
+            </p>
 
+            <h3>5 · Aplicación de la evidencia y visualización</h3>
+            <p>
+                En cada iteración creo una máscara temporal vacía, <code>scanned</code>. Dibujo en ella con
+                <code>cv2.line</code> cada haz, y marco con 0 las celdas de los obstáculos, para que la línea de un haz
+                vecino no reste evidencia a una pared. Después sumo <code>l_occ</code> a las celdas de los obstáculos y
+                <code>l_free</code> a las celdas marcadas en la máscara, y limito con el clip. Para mostrarlo, paso la
+                rejilla a un valor entre 0 y 1 con <code>(prob_grid - L_MIN) / (L_MAX - L_MIN)</code> y lo convierto a
+                gris con <code>(1 - proporción) * 255</code>, de modo que las celdas ocupadas salen oscuras, las
+                libres claras y las desconocidas grises.
+            </p>
+
+            <h3>6 · Arrastre de las paredes y soluciones</h3>
+            <p>
+                Con esto el mapa se acumulaba, pero las paredes salían como líneas negras enmarañadas y, cuando el
+                robot se alejaba de una pared, esta se arrastraba dejando líneas paralelas. Fui probando cambios uno a
+                uno. Primero leí <code>HAL.getOdom()</code> una sola vez por iteración, ya que lo llamaba tres veces y
+                el robot se movía entre una llamada y otra. Después hice que el mapa solo se actualice cuando el robot
+                avanza y no cuando gira, porque al girar el error de orientación es mayor. Pero el arrastre seguía. Lo
+                que lo resolvió fue la velocidad. A 1.5 apenas mejoraba, pero a 0.3 casi desapareció, y además las
+                paredes salían algo más gruesas y estables, porque se toman muchos más escaneos por metro recorrido.
+            </p>
+            <p>
+                Supongo que el láser y la odometría no se leen exactamente en el mismo instante, y a más velocidad esa
+                diferencia produce un error de posición mayor. Por tanto el robot avanza a 0.3.
+            </p>
+            <p>
+                Para tratar de reducir un poco el error de la odometría, o sobre todo el impacto en el dibujo, después
+                de cada giro no actualizo el mapa durante 10 iteraciones. Utilizo un contador, para no meter escaneos
+                tomados mientras el robot aún está rotando por inercia.
+            </p>
+
+            <h3>7 · Exploración: máquina de estados</h3>
+            <p>
+                Para la exploración, mi idea inicial era que el robot fuera hacia zonas no exploradas. Pensé en dividir
+                el láser en izquierda y derecha, contar en <code>prob_grid</code> las casillas desconocidas de cada lado
+                y girar hacia el lado con más, y también en buscar fronteras entre lo explorado y lo desconocido. Pero
+                resultaba muy enrevesado y no conseguí algo que funcionara bien. También probé un deambular aleatorio
+                como el de la práctica 1, pero no funcionó bien. Por tanto me quedé con un recorrido sistemático que no
+                usa el mapa para decidir adónde ir.
+            </p>
+            <p>
+                Tiene 4 estados distintos: <code>RUNNING</code>, <code>SPINNING</code>, <code>RUNNING_SIDE</code> y
+                <code>SPINNING2</code>. Los realiza en bucle. Si está en cualquiera de los dos <code>RUNNING</code>, al
+                detectar un objeto en el rango delantero a cierta distancia, para y comienza a girar 90º. Al parar de
+                girar pasa a <code>RUNNING_SIDE</code>, que es un paso lateral de 1 m, vuelve a girar y luego pasa a
+                <code>RUNNING</code> de nuevo. Para evitar que de vueltas en el mismo sitio, cada vez que pasa de
+                <code>SPINNING2</code> a <code>RUNNING</code> se invierte el sentido de giro, así hace eses.
+            </p>
+            <p style="margin-bottom: 0;">
+                El problema era que los giros no llegaban a 90 grados exactos y el robot iba algo torcido, con el error
+                acumulándose en cada giro. Probé a girar hasta un rumbo absoluto con un control proporcional, pero
+                apenas mejoraba. Lo que funcionó mucho mejor fue reducir la velocidad angular al acercarse al ángulo
+                final. Giro a 0.75 hasta los 80 grados y a partir de ahí a 0.05 hasta los 85, donde pasa a 0.02, así
+                el robot casi no se pasa prácticamente antes de frenar.
+            </p>
+        </section>
+
+        <!-- VÍDEOS -->
+        <section>
+            <h2>Vídeos de demostración</h2>
+
+            <div class="videos-grid">
+                <div class="video-item">
+                    <span class="video-label">Ruido bajo · escaneo completo</span>
+                    <div class="video-wrap">
+                        <video controls preload="metadata" playsinline>
+                            <!-- Sustituye esta URL por la del release Video5 cuando subas el vídeo -->
+                            <source src="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.mp4" type="video/mp4">
+                            Tu navegador no soporta la etiqueta de vídeo.
+                            <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.mp4">Descargar vídeo</a>.
+                        </video>
+                    </div>
+                    <p class="video-caption">
+                        Aquí está el video de demostración con el ruido bajo en la odometría. Es el escaneo completo en velocidad x4.
+                    </p>
+                </div>
+
+                <div class="video-item">
+                    <span class="video-label">Ruido medio · escaneo completo</span>
+                    <div class="video-wrap">
+                        <video controls preload="metadata" playsinline>
+                            <source src="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.1.mp4" type="video/mp4">
+                            Tu navegador no soporta la etiqueta de vídeo.
+                            <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.1.mp4">Descargar vídeo</a>.
+                        </video>
+                    </div>
+                    <p class="video-caption">Este es el ruido medio acelerado también.</p>
+                </div>
+
+                <div class="video-item">
+                    <span class="video-label">Ruido alto · escaneo completo</span>
+                    <div class="video-wrap">
+                        <video controls preload="metadata" playsinline>
+                            <source src="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.2.mp4" type="video/mp4">
+                            Tu navegador no soporta la etiqueta de vídeo.
+                            <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/Video5/Video.Project.9.2.mp4">Descargar vídeo</a>.
+                        </video>
+                    </div>
+                    <p class="video-caption">Y por último el ruido alto igualmente acelerado.</p>
+                </div>
+            </div>
+
+            <p style="margin-top: 1.5rem; margin-bottom: 0;">
+                Como se puede ver, cuanto más ruido peor se genera el mapa, como es de esperar. Esto es porque, como se
+                ve en el vídeo, el robot piensa que está en la posición blanca con esa orientación, aunque su posición
+                real es la naranja. Esto hace que dibuje el mapa respecto a la orientación errónea. Cuanto más ruido
+                más diferencia. Además afecta mucho a la navegación porque para girar y avanzar una distancia en
+                específico usa la odometría, lo cual si tiene mucho ruido, hace que falle mucho.
+            </p>
+        </section>
+
+        <!-- CONCLUSIÓN -->
+        <section>
+            <h2>Conclusión</h2>
+            <div class="highlight">
+                <p style="margin-bottom: 0;">
+                    A pesar de no haber podido implementar una navegación mejor, creo que he cumplido con el objetivo,
+                    ya que se crea de forma correcta el mapa probabilístico, además de que he podido ver bien cómo
+                    afecta el ruido en la odometría.
+                </p>
+            </div>
+        </section>
+
+        <!-- ENTREGA -->
+        <section>
+            <h2>Entrega</h2>
+            <p>Adjunto el archivo python en el aula virtual.</p>
+        </section>
+
+        <footer>
+            <div class="author">
+                <div class="avatar">MG</div>
+                <div>
+                    <div style="color: var(--text); font-weight: 600;">Marcos García Vila</div>
+                    <div style="font-size: 0.8rem;">3º Ingeniería Robótica Software</div>
+                </div>
+            </div>
+            <div>
+                <a href="../">← Volver al inicio</a>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>

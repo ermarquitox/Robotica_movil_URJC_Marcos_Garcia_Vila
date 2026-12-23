@@ -1,375 +1,531 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Práctica 6 · AMCL · Robótica Móvil URJC</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --bg-grid: rgba(255, 255, 255, 0.025);
-      --surface: #111827;
-      --surface-2: #1a2233;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #e5e7eb;
-      --text-muted: #9ca3af;
-      --accent-1: #a855f7;
-      --accent-2: #2dd4bf;
-      --accent-gradient: linear-gradient(135deg, #a855f7, #2dd4bf);
-      --radius: 16px;
-      --font-display: 'Space Grotesk', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 6 · AMCL · Robótica Móvil URJC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --bg-soft: #111827;
+            --card: #151b2e;
+            --accent: #00e0b8;
+            --accent-2: #7c5cff;
+            --text: #e6edf7;
+            --muted: #94a3b8;
+            --border: rgba(124, 92, 255, 0.18);
+            --border-soft: rgba(255, 255, 255, 0.08);
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
-    body {
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 48px 48px;
-      color: var(--text);
-      font-family: var(--font-body);
-      line-height: 1.7;
-      padding: 2rem 1.25rem 4rem;
-      min-height: 100vh;
-    }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.7;
+            padding: 2rem 1.25rem 4rem;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-    .page {
-      max-width: 820px;
-      margin: 0 auto;
-    }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.15), transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(0, 224, 184, 0.12), transparent 45%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    .badge {
-      display: inline-block;
-      font-family: var(--font-display);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(168, 85, 247, 0.12);
-      color: var(--accent-2);
-      margin-bottom: 1.25rem;
-    }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 75%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(1.9rem, 5vw, 2.8rem);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      background: var(--accent-gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-bottom: 2.5rem;
-    }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+        }
 
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      margin-bottom: 2rem;
-      transition: color 0.2s;
-    }
-    .back-link:hover { color: var(--accent-2); }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
 
-    h2 {
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      font-weight: 600;
-      margin-top: 2.5rem;
-      margin-bottom: 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      color: #f3f4f6;
-    }
+        .back:hover {
+            color: var(--accent);
+            border-color: var(--border);
+            background: rgba(0, 224, 184, 0.05);
+            transform: translateX(-3px);
+        }
 
-    p {
-      margin-bottom: 1.1rem;
-      color: var(--text);
-      font-size: 0.98rem;
-    }
+        .back span { font-size: 1.1rem; }
 
-    code {
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 0.86em;
-      background: rgba(168, 85, 247, 0.12);
-      color: #d8b4fe;
-      padding: 0.15em 0.45em;
-      border-radius: 6px;
-      border: 1px solid rgba(168, 85, 247, 0.2);
-    }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(0, 224, 184, 0.08);
+            border: 1px solid rgba(0, 224, 184, 0.25);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
 
-    /* ---------- Vídeos ---------- */
-    .video-section {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-      margin: 1.5rem 0 2rem;
-    }
+        .badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
 
-    .video-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
 
-    .video-item:hover {
-      border-color: rgba(168, 85, 247, 0.45);
-      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.12);
-    }
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5.5vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 20%, var(--accent) 60%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-    .video-label {
-      display: inline-block;
-      font-family: var(--font-display);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-2);
-      margin-bottom: 0.75rem;
-    }
+        section {
+            margin-bottom: 3rem;
+            animation: fadeUp 0.6s ease both;
+        }
 
-    .video-wrap {
-      position: relative;
-      width: 100%;
-      background: #000;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
+        section:nth-child(2) { animation-delay: 0.05s; }
+        section:nth-child(3) { animation-delay: 0.1s; }
+        section:nth-child(4) { animation-delay: 0.15s; }
+        section:nth-child(5) { animation-delay: 0.2s; }
 
-    .video-wrap video {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    .video-caption {
-      margin-top: 0.75rem;
-      margin-bottom: 0;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
 
-    /* ---------- Footer ---------- */
-    .footer {
-      margin-top: 3.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 0.9rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
+        h2::before {
+            content: "";
+            width: 4px;
+            height: 1.4rem;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2));
+            box-shadow: 0 0 12px rgba(0, 224, 184, 0.5);
+        }
 
-    .footer-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--accent-gradient);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: #0b0f17;
-      flex-shrink: 0;
-    }
+        h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
 
-    .footer-name {
-      font-weight: 600;
-      color: #f3f4f6;
-      font-family: var(--font-display);
-    }
+        p {
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
 
-    .footer-detail {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+        p strong { color: var(--text); font-weight: 600; }
 
-    @media (max-width: 600px) {
-      body { padding: 1.5rem 1rem 3rem; }
-      h1 { font-size: 1.65rem; }
-    }
-  </style>
+        .card {
+            background: linear-gradient(135deg, var(--card), var(--bg-soft));
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 1.75rem 1.9rem;
+            margin-bottom: 1rem;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15em 0.45em;
+            border-radius: 6px;
+            background: rgba(124, 92, 255, 0.12);
+            border: 1px solid rgba(124, 92, 255, 0.2);
+            color: #c4b5fd;
+        }
+
+        .math {
+            font-style: italic;
+            color: var(--accent);
+            font-family: 'Space Grotesk', serif;
+        }
+
+        /* Vídeos */
+        .videos-grid {
+            display: grid;
+            gap: 1.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .video-item { display: flex; flex-direction: column; }
+
+        .video-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.65rem;
+            padding-left: 0.15rem;
+        }
+
+        .video-label::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .video-wrap {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #000;
+            box-shadow: 0 20px 40px -20px rgba(0, 224, 184, 0.25);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .video-wrap:hover {
+            border-color: rgba(0, 224, 184, 0.4);
+            box-shadow: 0 24px 48px -20px rgba(0, 224, 184, 0.4);
+        }
+
+        .video-wrap::before {
+            content: "";
+            display: block;
+            padding-top: 56.25%;
+        }
+
+        .video-wrap video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #000;
+        }
+
+        .video-caption {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-top: 0.85rem;
+            padding-left: 0.25rem;
+        }
+
+        .highlight {
+            padding: 1.5rem 1.75rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(124, 92, 255, 0.08), rgba(0, 224, 184, 0.06));
+            border-left: 3px solid var(--accent);
+        }
+
+        .highlight p:last-child { margin-bottom: 0; }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-soft);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        footer .author { display: flex; align-items: center; gap: 0.6rem; }
+
+        footer .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #0a0e1a;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        footer a:hover { border-bottom-color: var(--accent); }
+
+        @media (max-width: 560px) {
+            .card { padding: 1.4rem 1.25rem; }
+        }
+    </style>
 </head>
 <body>
-  <div class="page">
+    <div class="container">
+        <a class="back" href="../">
+            <span>←</span> Volver al inicio
+        </a>
 
-    <a class="back-link" href="../">← Volver al inicio</a>
+        <span class="badge">
+            <span class="dot"></span>
+            Práctica 06 · Robótica Móvil
+        </span>
 
-    <span class="badge">Práctica 06 · Robótica Móvil</span>
+        <h1>Práctica 6: Localización de un robot usando el algoritmo de MonteCarlo adaptativo</h1>
 
-    <h1>Localización de un robot usando el algoritmo de MonteCarlo adaptativo</h1>
+        <!-- OBJETIVOS -->
+        <section>
+            <h2>Objetivos de la práctica:</h2>
+            <div class="card">
+                <p>
+                    Programar un robot equipado con un láser y odometría para que se autolocalice de modo fiable
+                    en un entorno doméstico cuyo mapa se conoce. Implementar el algoritmo de autolocalización
+                    probabilística Montecarlo adaptativo (AMCL), basado en una población dinámica de partículas,
+                    cada una de ellas con una posición, orientación y peso. Programar el modelo probabilístico de
+                    observación láser, que compara la observación recogida por el sensor con la observación
+                    teórica desde la posición de cada partícula. Materializar el modelo probabilístico de
+                    movimiento con el movimiento incremental medido con la odometría. Para generar las
+                    poblaciones sucesivas programar el algoritmo de la ruleta y cuando la población degenere,
+                    reiniciarla en posiciones aleatorias.
+                </p>
+                <p>
+                    Hacer dinámico el número de partículas de la población, adaptativo, de modo que cuando está
+                    bien localizado se reduzca para reducir el coste computacional y cuando esté perdido lo
+                    aumente.
+                </p>
+                <p style="margin-bottom: 0;">
+                    En cada iteración, el algoritmo tiene que entregar (y visualizar claramente) la
+                    posición-orientación del robot estimada.
+                </p>
+            </div>
+        </section>
 
-    <h2>Objetivos de la práctica:</h2>
-    <p>
-      Programar un robot equipado con un láser y odometría para que se autolocalice de modo fiable en
-      un entorno doméstico cuyo mapa se conoce. Implementar el algoritmo de autolocalización
-      probabilística Montecarlo adaptativo (AMCL), basado en una población dinámica de partículas,
-      cada una de ellas con una posición, orientación y peso. Programar el modelo probabilístico de
-      observación láser, que compara la observación recogida por el sensor con la observación teórica
-      desde la posición de cada partícula. Materializar el modelo probabilístico de movimiento con el
-      movimiento incremental medido con la odometría. Para generar las poblaciones sucesivas programar
-      el algoritmo de la ruleta y cuando la población degenere, reiniciarla en posiciones aleatorias.
-    </p>
-    <p>
-      Hacer dinámico el número de partículas de la población, adaptativo, de modo que cuando está bien
-      localizado se reduzca para reducir el coste computacional y cuando esté perdido lo aumente.
-    </p>
-    <p>
-      En cada iteración, el algoritmo tiene que entregar (y visualizar claramente) la
-      posición-orientación del robot estimada.
-    </p>
+        <!-- DESARROLLO -->
+        <section>
+            <h2>Desarrollo:</h2>
+            <div class="card">
+                <p>
+                    Para empezar, cargué el mapa (<code>mapgrannyannie.png</code>) con <code>WebGUI.getMap</code>
+                    y me quedé con el canal para sacar las zonas libres (<code>free_mask</code> y
+                    <code>free_pixels</code>), así tenía claro dónde podía colocar partículas sin meterlas dentro
+                    de paredes. Con <code>random_particles</code> creé la nube inicial de N partículas con
+                    orientaciones entre <code>-pi</code> y <code>pi</code>, pasándolas a coordenadas del mundo
+                    con <code>WebGUI.mapToPose</code>.
+                </p>
+                <p>
+                    Antes de centrarme en afinar el filtro, necesitaba que el robot se moviera solo por toda la
+                    casa para ir viendo distintas habitaciones. Reutilicé la idea de estados de la primera
+                    práctica (<code>MOVING_FORWARD</code>, <code>MOVING_BACKWARDS</code>, <code>TURNING</code>),
+                    mirando el mínimo de <code>laser_data.values</code> (filtrando valores raros o no válidos)
+                    para no chocarnos ni por los lados, con el timeout de 50 ticks al retroceder y normalizando
+                    ángulos con <code>angle_diff</code> para girar por el camino más corto.
+                </p>
+                <p>
+                    Para el movimiento de las partículas, calculé el desplazamiento relativo (<code>dx</code>,
+                    <code>dy</code>, <code>dyaw</code>) entre la lectura anterior de odom y la actual, se lo
+                    apliqué a toda la nube y le sumé un ruido gaussiano pequeño en <code>x</code>, <code>y</code>
+                    y <code>yaw</code>, volviendo a normalizar el ángulo. Al principio pensé en actualizar los
+                    pesos en cada iteración, pero no tiene sentido gastar recursos cuando el robot apenas se ha
+                    movido, así que acumulo el desplazamiento en <code>since_last</code> y solo entro a
+                    actualizar cuando supera <code>0.05</code>.
+                </p>
+                <p>
+                    La parte que más me costó al principio fue el rendimiento del láser. Si por cada partícula
+                    lanzas 180 rayos contra el mapa, el simulador se vuelve lentísimo y no hay manera de
+                    probarlo. Mi primera solución para que fuera rápido fue hacer saltos de 15 en 15 grados sobre
+                    los 180 valores del láser. El problema es que con tan pocos haces el robot detectaba mal y se
+                    confundía con facilidad, sobre todo en zonas parecidas. Al final subí la densidad a saltos de
+                    5 en 5 y mantuve una población de hasta <code>N_MAX = 500</code> partículas (con un mínimo
+                    de <code>N_MIN = 100</code>), que me pareció un compromiso razonable entre que no se arrastre
+                    y que tenga suficiente información.
+                </p>
+                <p>
+                    Para comparar cada partícula con lo que ve el láser hice raycast, avanzando en pasos de
+                    <code>0.2</code> hasta <code>10.0</code> metros y mirando si la celda cae fuera del mapa o en
+                    pared con <code>WebGUI.poseToMap</code>. Con la diferencia entre la distancia real y la del
+                    rayo sumo el error cuadrático y la log-verosimilitud con <code>sigma = 0.5</code>. Para que
+                    no revienten los números al hacer exponenciales, resto el máximo (<code>max_log</code>) antes
+                    de normalizar los pesos.
+                </p>
+                <p>
+                    Cuando ya tenía el filtro andando, el mayor quebradero de cabeza fue el equilibrio entre que
+                    no colapse y que no esté reiniciando todo el rato. Si me ponía muy estricto, el filtro se
+                    cerraba en una sola partícula y se perdía. Por otro lado si reiniciaba a la mínima, convergía
+                    un instante y al segundo volvía a reiniciarse, por tanto no nos servía. Al final combiné dos
+                    cosas: el tamaño efectivo de muestra (<code>n_eff</code>) para detectar degeneración, y el
+                    menor error de las partículas comparado con <code>LOST_ERROR = 1.0</code> para notar cuando
+                    el robot está realmente perdido.
+                </p>
+                <p>
+                    Con eso monté la parte adaptativa. Si hay degeneración, pérdida o la nube está muy dispersa
+                    (<code>spread &gt; 3.0</code>), subo <code>target_n</code> hacia <code>N_MAX</code>; cuando
+                    ya está bien concentrada y <code>n_eff</code> es sano, la voy bajando hacia
+                    <code>N_MIN</code> para ahorrar cálculo. Cuando toca reiniciar porque la nube ha degenerado
+                    o el robot se ha perdido, no borro todas las partículas: me quedo con una quinta parte de las
+                    que mejor encajan y el resto las vuelvo a repartir al azar por sitios libres del mapa.
+                    Cuando no hace falta reiniciar, hago el remuestreo normal para elegir las partículas nuevas
+                    de forma más repartida y sin que salgan siempre las mismas por casualidad.
+                </p>
+                <p>
+                    Para sacar la pose estimada (<code>estimate_pose</code>), hago la media ponderada de
+                    <code>x</code> e <code>y</code>, y para el ángulo uso la media de senos y cosenos porque
+                    promediar radianes a pelo cerca de <code>pi</code> y <code>-pi</code> da cualquier cosa. En
+                    cada iteración mando la posición con <code>WebGUI.showPosition</code> y las partículas con
+                    <code>WebGUI.showParticles</code>, aplicando una raíz y <code>np.clip</code> a los pesos
+                    visibles para que no desaparezcan de la pantalla.
+                </p>
+                <p>
+                    Al hacer pruebas de kidnap, al principio se relanzaban partículas pero tardaba o no terminaba
+                    de reubicarse bien, y ajustando el umbral de pérdida, el muestreo de haces cada 5 grados y
+                    el reinicio parcial conseguí que acabara enganchando de nuevo.
+                </p>
+            </div>
+        </section>
 
-    <h2>Desarrollo:</h2>
-    <p>
-      Para empezar, cargué el mapa (<code>mapgrannyannie.png</code>) con <code>WebGUI.getMap</code> y
-      me quedé con el canal para sacar las zonas libres (<code>free_mask</code> y
-      <code>free_pixels</code>), así tenía claro dónde podía colocar partículas sin meterlas dentro de
-      paredes. Con <code>random_particles</code> creé la nube inicial de N partículas con orientaciones
-      entre <code>-pi</code> y <code>pi</code>, pasándolas a coordenadas del mundo con
-      <code>WebGUI.mapToPose</code>.
-    </p>
-    <p>
-      Antes de centrarme en afinar el filtro, necesitaba que el robot se moviera solo por toda la casa
-      para ir viendo distintas habitaciones. Reutilicé la idea de estados de la primera práctica
-      (<code>MOVING_FORWARD</code>, <code>MOVING_BACKWARDS</code>, <code>TURNING</code>), mirando el
-      mínimo de <code>laser_data.values</code> (filtrando valores raros o no válidos) para no chocarnos
-      ni por los lados, con el timeout de 50 ticks al retroceder y normalizando ángulos con
-      <code>angle_diff</code> para girar por el camino más corto.
-    </p>
-    <p>
-      Para el movimiento de las partículas, calculé el desplazamiento relativo (<code>dx</code>,
-      <code>dy</code>, <code>dyaw</code>) entre la lectura anterior de odom y la actual, se lo apliqué
-      a toda la nube y le sumé un ruido gaussiano pequeño en <code>x</code>, <code>y</code> y
-      <code>yaw</code>, volviendo a normalizar el ángulo. Al principio pensé en actualizar los pesos en
-      cada iteración, pero no tiene sentido gastar recursos cuando el robot apenas se ha movido, así
-      que acumulo el desplazamiento en <code>since_last</code> y solo entro a actualizar cuando supera
-      <code>0.05</code>.
-    </p>
-    <p>
-      La parte que más me costó al principio fue el rendimiento del láser. Si por cada partícula lanzas
-      180 rayos contra el mapa, el simulador se vuelve lentísimo y no hay manera de probarlo. Mi
-      primera solución para que fuera rápido fue hacer saltos de 15 en 15 grados sobre los 180 valores
-      del láser. El problema es que con tan pocos haces el robot detectaba mal y se confundía con
-      facilidad, sobre todo en zonas parecidas. Al final subí la densidad a saltos de 5 en 5 y mantuve
-      una población de hasta <code>N_MAX = 500</code> partículas (con un mínimo de
-      <code>N_MIN = 100</code>), que me pareció un compromiso razonable entre que no se arrastre y que
-      tenga suficiente información.
-    </p>
-    <p>
-      Para comparar cada partícula con lo que ve el láser hice raycast, avanzando en pasos de
-      <code>0.2</code> hasta <code>10.0</code> metros y mirando si la celda cae fuera del mapa o en
-      pared con <code>WebGUI.poseToMap</code>. Con la diferencia entre la distancia real y la del rayo
-      sumo el error cuadrático y la log-verosimilitud con <code>sigma = 0.5</code>. Para que no
-      revienten los números al hacer exponenciales, resto el máximo (<code>max_log</code>) antes de
-      normalizar los pesos.
-    </p>
-    <p>
-      Cuando ya tenía el filtro andando, el mayor quebradero de cabeza fue el equilibrio entre que no
-      colapse y que no esté reiniciando todo el rato. Si me ponía muy estricto, el filtro se cerraba
-      en una sola partícula y se perdía. Por otro lado si reiniciaba a la mínima, convergía un instante
-      y al segundo volvía a reiniciarse, por tanto no nos servía. Al final combiné dos cosas: el tamaño
-      efectivo de muestra (<code>n_eff</code>) para detectar degeneración, y el menor error de las
-      partículas comparado con <code>LOST_ERROR = 1.0</code> para notar cuando el robot está realmente
-      perdido.
-    </p>
-    <p>
-      Con eso monté la parte adaptativa. Si hay degeneración, pérdida o la nube está muy dispersa
-      (<code>spread &gt; 3.0</code>), subo <code>target_n</code> hacia <code>N_MAX</code>; cuando ya
-      está bien concentrada y <code>n_eff</code> es sano, la voy bajando hacia <code>N_MIN</code> para
-      ahorrar cálculo. Cuando toca reiniciar porque la nube ha degenerado o el robot se ha perdido, no
-      borro todas las partículas: me quedo con una quinta parte de las que mejor encajan y el resto las
-      vuelvo a repartir al azar por sitios libres del mapa. Cuando no hace falta reiniciar, hago el
-      remuestreo normal para elegir las partículas nuevas de forma más repartida y sin que salgan
-      siempre las mismas por casualidad.
-    </p>
-    <p>
-      Para sacar la pose estimada (<code>estimate_pose</code>), hago la media ponderada de
-      <code>x</code> e <code>y</code>, y para el ángulo uso la media de senos y cosenos porque
-      promediar radianes a pelo cerca de <code>pi</code> y <code>-pi</code> da cualquier cosa. En cada
-      iteración mando la posición con <code>WebGUI.showPosition</code> y las partículas con
-      <code>WebGUI.showParticles</code>, aplicando una raíz y <code>np.clip</code> a los pesos
-      visibles para que no desaparezcan de la pantalla.
-    </p>
-    <p>
-      Al hacer pruebas de kidnap, al principio se relanzaban partículas pero tardaba o no terminaba de
-      reubicarse bien, y ajustando el umbral de pérdida, el muestreo de haces cada 5 grados y el
-      reinicio parcial conseguí que acabara enganchando de nuevo.
-    </p>
+        <!-- VÍDEOS -->
+        <section>
+            <h2>Vídeos de demostración</h2>
 
-    <div class="video-section">
+            <div class="videos-grid">
+                <div class="video-item">
+                    <span class="video-label">Navegación y localización</span>
+                    <div class="video-wrap">
+                        <video controls preload="metadata" playsinline>
+                            <source src="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/videos6/videoMCL.1.mp4" type="video/mp4">
+                            Tu navegador no soporta la etiqueta de vídeo.
+                            <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/videos6/videoMCL.1.mp4">Descargar vídeo</a>.
+                        </video>
+                    </div>
+                    <p class="video-caption">
+                        Vídeo de navegación y localización en marcha.
+                    </p>
+                </div>
 
-      <div class="video-item">
-        <span class="video-label">Navegación y localización en marcha</span>
-        <div class="video-wrap">
-          <video controls preload="metadata" playsinline>
-            <source src="URL_NAVEGACION" type="video/mp4">
-            Tu navegador no soporta la etiqueta de vídeo.
-            <a href="URL_NAVEGACION">Descargar vídeo</a>.
-          </video>
-        </div>
-        <p class="video-caption">Vídeo de navegación y localización en marcha.</p>
-      </div>
+                <div class="video-item">
+                    <span class="video-label">Recuperación tras kidnap</span>
+                    <div class="video-wrap">
+                        <video controls preload="metadata" playsinline>
+                            <source src="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/videos6/videoMCL.2.mp4" type="video/mp4">
+                            Tu navegador no soporta la etiqueta de vídeo.
+                            <a href="https://github.com/ermarquitox/Robotica_movil_URJC_Marcos_Garcia_Vila/releases/download/videos6/videoMCL.2.mp4">Descargar vídeo</a>.
+                        </video>
+                    </div>
+                    <p class="video-caption">
+                        Captura o vídeo de recuperación tras kidnap.
+                    </p>
+                </div>
+            </div>
 
-      <div class="video-item">
-        <span class="video-label">Recuperación tras kidnap</span>
-        <div class="video-wrap">
-          <video controls preload="metadata" playsinline>
-            <source src="URL_KIDNAP" type="video/mp4">
-            Tu navegador no soporta la etiqueta de vídeo.
-            <a href="URL_KIDNAP">Descargar vídeo</a>.
-          </video>
-        </div>
-        <p class="video-caption">Captura o vídeo de recuperación tras kidnap.</p>
-      </div>
+            <p style="margin-top: 1.5rem; margin-bottom: 0;">
+                Como se ve en las pruebas, el filtro acaba agrupando la nube en la zona correcta y aguanta los
+                cambios de habitación sin quedarse congelado, aunque si el salto coincide con una zona muy
+                simétrica tarda un poco más en decidirse
+            </p>
+        </section>
 
+        <!-- CONCLUSIÓN -->
+        <section>
+            <h2>Conclusión:</h2>
+            <div class="highlight">
+                <p style="margin-bottom: 0;">
+                    El filtro funciona bien: localiza al robot, ajusta el número de partículas para no ir lento y
+                    se recupera tras perderse o hacer un <em>kidnap</em>. Como pega, el trazado de rayos por
+                    pasos y el control de choque son sencillos y dependen bastante del mapa, pero me ha servido
+                    para ver que no basta con fiarse de la odometría ni de un remuestreo básico. Al ser un mapa
+                    bastante básico muchas zonas se parecen y es posible que el robot se construya. Si no
+                    tuviéramos límite por los fps del simulador, podríamos calcular los 180 haces por partícula y
+                    sería más preciso
+                </p>
+            </div>
+        </section>
+
+        <!-- ENTREGA -->
+        <section>
+            <h2>Entrega:</h2>
+            <p>Adjunto el archivo python en el aula virtual.</p>
+        </section>
+
+        <footer>
+            <div class="author">
+                <div class="avatar">MG</div>
+                <div>
+                    <div style="color: var(--text); font-weight: 600;">Marcos García Vila</div>
+                    <div style="font-size: 0.8rem;">3º Ingeniería Robótica Software</div>
+                </div>
+            </div>
+            <div>
+                <a href="../">← Volver al inicio</a>
+            </div>
+        </footer>
     </div>
-
-    <p>
-      Como se ve en las pruebas, el filtro acaba agrupando la nube en la zona correcta y aguanta los
-      cambios de habitación sin quedarse congelado, aunque si el salto coincide con una zona muy
-      simétrica tarda un poco más en decidirse
-    </p>
-
-    <h2>Conclusión:</h2>
-    <p>
-      El filtro funciona bien: localiza al robot, ajusta el número de partículas para no ir lento y se
-      recupera tras perderse o hacer un <em>kidnap</em>. Como pega, el trazado de rayos por pasos y el
-      control de choque son sencillos y dependen bastante del mapa, pero me ha servido para ver que no
-      basta con fiarse de la odometría ni de un remuestreo básico. Al ser un mapa bastante básico
-      muchas zonas se parecen y es posible que el robot se construya. Si no tuviéramos límite por los
-      fps del simulador, podríamos calcular los 180 haces por partícula y sería más preciso
-    </p>
-
-    <h2>Entrega:</h2>
-    <p>Adjunto el archivo python en el aula virtual.</p>
-
-    <div class="footer">
-      <div class="footer-avatar">MG</div>
-      <div>
-        <div class="footer-name">Marcos García Vila</div>
-        <div class="footer-detail">3º Ingeniería Robótica Software</div>
-      </div>
-    </div>
-
-  </div>
 </body>
 </html>

@@ -372,83 +372,81 @@
         <!-- DESARROLLO -->
         <section>
             <h2>Desarrollo:</h2>
-            <div class="card">
-                <p>
-                    Para empezar, cargué el mapa (<code>mapgrannyannie.png</code>) con <code>WebGUI.getMap</code>
-                    y me quedé con el canal para sacar las zonas libres (<code>free_mask</code> y
-                    <code>free_pixels</code>), así tenía claro dónde podía colocar partículas sin meterlas dentro
-                    de paredes. Con <code>random_particles</code> creé la nube inicial de N partículas con
-                    orientaciones entre <code>-pi</code> y <code>pi</code>, pasándolas a coordenadas del mundo
-                    con <code>WebGUI.mapToPose</code>.
-                </p>
-                <p>
-                    Antes de centrarme en afinar el filtro, necesitaba que el robot se moviera solo por toda la
-                    casa para ir viendo distintas habitaciones. Reutilicé la idea de estados de la primera
-                    práctica (<code>MOVING_FORWARD</code>, <code>MOVING_BACKWARDS</code>, <code>TURNING</code>),
-                    mirando el mínimo de <code>laser_data.values</code> (filtrando valores raros o no válidos)
-                    para no chocarnos ni por los lados, con el timeout de 50 ticks al retroceder y normalizando
-                    ángulos con <code>angle_diff</code> para girar por el camino más corto.
-                </p>
-                <p>
-                    Para el movimiento de las partículas, calculé el desplazamiento relativo (<code>dx</code>,
-                    <code>dy</code>, <code>dyaw</code>) entre la lectura anterior de odom y la actual, se lo
-                    apliqué a toda la nube y le sumé un ruido gaussiano pequeño en <code>x</code>, <code>y</code>
-                    y <code>yaw</code>, volviendo a normalizar el ángulo. Al principio pensé en actualizar los
-                    pesos en cada iteración, pero no tiene sentido gastar recursos cuando el robot apenas se ha
-                    movido, así que acumulo el desplazamiento en <code>since_last</code> y solo entro a
-                    actualizar cuando supera <code>0.05</code>.
-                </p>
-                <p>
-                    La parte que más me costó al principio fue el rendimiento del láser. Si por cada partícula
-                    lanzas 180 rayos contra el mapa, el simulador se vuelve lentísimo y no hay manera de
-                    probarlo. Mi primera solución para que fuera rápido fue hacer saltos de 15 en 15 grados sobre
-                    los 180 valores del láser. El problema es que con tan pocos haces el robot detectaba mal y se
-                    confundía con facilidad, sobre todo en zonas parecidas. Al final subí la densidad a saltos de
-                    5 en 5 y mantuve una población de hasta <code>N_MAX = 500</code> partículas (con un mínimo
-                    de <code>N_MIN = 100</code>), que me pareció un compromiso razonable entre que no se arrastre
-                    y que tenga suficiente información.
-                </p>
-                <p>
-                    Para comparar cada partícula con lo que ve el láser hice raycast, avanzando en pasos de
-                    <code>0.2</code> hasta <code>10.0</code> metros y mirando si la celda cae fuera del mapa o en
-                    pared con <code>WebGUI.poseToMap</code>. Con la diferencia entre la distancia real y la del
-                    rayo sumo el error cuadrático y la log-verosimilitud con <code>sigma = 0.5</code>. Para que
-                    no revienten los números al hacer exponenciales, resto el máximo (<code>max_log</code>) antes
-                    de normalizar los pesos.
-                </p>
-                <p>
-                    Cuando ya tenía el filtro andando, el mayor quebradero de cabeza fue el equilibrio entre que
-                    no colapse y que no esté reiniciando todo el rato. Si me ponía muy estricto, el filtro se
-                    cerraba en una sola partícula y se perdía. Por otro lado si reiniciaba a la mínima, convergía
-                    un instante y al segundo volvía a reiniciarse, por tanto no nos servía. Al final combiné dos
-                    cosas: el tamaño efectivo de muestra (<code>n_eff</code>) para detectar degeneración, y el
-                    menor error de las partículas comparado con <code>LOST_ERROR = 1.0</code> para notar cuando
-                    el robot está realmente perdido.
-                </p>
-                <p>
-                    Con eso monté la parte adaptativa. Si hay degeneración, pérdida o la nube está muy dispersa
-                    (<code>spread &gt; 3.0</code>), subo <code>target_n</code> hacia <code>N_MAX</code>; cuando
-                    ya está bien concentrada y <code>n_eff</code> es sano, la voy bajando hacia
-                    <code>N_MIN</code> para ahorrar cálculo. Cuando toca reiniciar porque la nube ha degenerado
-                    o el robot se ha perdido, no borro todas las partículas: me quedo con una quinta parte de las
-                    que mejor encajan y el resto las vuelvo a repartir al azar por sitios libres del mapa.
-                    Cuando no hace falta reiniciar, hago el remuestreo normal para elegir las partículas nuevas
-                    de forma más repartida y sin que salgan siempre las mismas por casualidad.
-                </p>
-                <p>
-                    Para sacar la pose estimada (<code>estimate_pose</code>), hago la media ponderada de
-                    <code>x</code> e <code>y</code>, y para el ángulo uso la media de senos y cosenos porque
-                    promediar radianes a pelo cerca de <code>pi</code> y <code>-pi</code> da cualquier cosa. En
-                    cada iteración mando la posición con <code>WebGUI.showPosition</code> y las partículas con
-                    <code>WebGUI.showParticles</code>, aplicando una raíz y <code>np.clip</code> a los pesos
-                    visibles para que no desaparezcan de la pantalla.
-                </p>
-                <p>
-                    Al hacer pruebas de kidnap, al principio se relanzaban partículas pero tardaba o no terminaba
-                    de reubicarse bien, y ajustando el umbral de pérdida, el muestreo de haces cada 5 grados y
-                    el reinicio parcial conseguí que acabara enganchando de nuevo.
-                </p>
-            </div>
+            <p>
+                Para empezar, cargué el mapa (<code>mapgrannyannie.png</code>) con <code>WebGUI.getMap</code>
+                y me quedé con el canal para sacar las zonas libres (<code>free_mask</code> y
+                <code>free_pixels</code>), así tenía claro dónde podía colocar partículas sin meterlas dentro
+                de paredes. Con <code>random_particles</code> creé la nube inicial de N partículas con
+                orientaciones entre <code>-pi</code> y <code>pi</code>, pasándolas a coordenadas del mundo
+                con <code>WebGUI.mapToPose</code>.
+            </p>
+            <p>
+                Antes de centrarme en afinar el filtro, necesitaba que el robot se moviera solo por toda la
+                casa para ir viendo distintas habitaciones. Reutilicé la idea de estados de la primera
+                práctica (<code>MOVING_FORWARD</code>, <code>MOVING_BACKWARDS</code>, <code>TURNING</code>),
+                mirando el mínimo de <code>laser_data.values</code> (filtrando valores raros o no válidos)
+                para no chocarnos ni por los lados, con el timeout de 50 ticks al retroceder y normalizando
+                ángulos con <code>angle_diff</code> para girar por el camino más corto.
+            </p>
+            <p>
+                Para el movimiento de las partículas, calculé el desplazamiento relativo (<code>dx</code>,
+                <code>dy</code>, <code>dyaw</code>) entre la lectura anterior de odom y la actual, se lo
+                apliqué a toda la nube y le sumé un ruido gaussiano pequeño en <code>x</code>, <code>y</code>
+                y <code>yaw</code>, volviendo a normalizar el ángulo. Al principio pensé en actualizar los
+                pesos en cada iteración, pero no tiene sentido gastar recursos cuando el robot apenas se ha
+                movido, así que acumulo el desplazamiento en <code>since_last</code> y solo entro a
+                actualizar cuando supera <code>0.05</code>.
+            </p>
+            <p>
+                La parte que más me costó al principio fue el rendimiento del láser. Si por cada partícula
+                lanzas 180 rayos contra el mapa, el simulador se vuelve lentísimo y no hay manera de
+                probarlo. Mi primera solución para que fuera rápido fue hacer saltos de 15 en 15 grados sobre
+                los 180 valores del láser. El problema es que con tan pocos haces el robot detectaba mal y se
+                confundía con facilidad, sobre todo en zonas parecidas. Al final subí la densidad a saltos de
+                5 en 5 y mantuve una población de hasta <code>N_MAX = 500</code> partículas (con un mínimo
+                de <code>N_MIN = 100</code>), que me pareció un compromiso razonable entre que no se arrastre
+                y que tenga suficiente información.
+            </p>
+            <p>
+                Para comparar cada partícula con lo que ve el láser hice raycast, avanzando en pasos de
+                <code>0.2</code> hasta <code>10.0</code> metros y mirando si la celda cae fuera del mapa o en
+                pared con <code>WebGUI.poseToMap</code>. Con la diferencia entre la distancia real y la del
+                rayo sumo el error cuadrático y la log-verosimilitud con <code>sigma = 0.5</code>. Para que
+                no revienten los números al hacer exponenciales, resto el máximo (<code>max_log</code>) antes
+                de normalizar los pesos.
+            </p>
+            <p>
+                Cuando ya tenía el filtro andando, el mayor quebradero de cabeza fue el equilibrio entre que
+                no colapse y que no esté reiniciando todo el rato. Si me ponía muy estricto, el filtro se
+                cerraba en una sola partícula y se perdía. Por otro lado si reiniciaba a la mínima, convergía
+                un instante y al segundo volvía a reiniciarse, por tanto no nos servía. Al final combiné dos
+                cosas: el tamaño efectivo de muestra (<code>n_eff</code>) para detectar degeneración, y el
+                menor error de las partículas comparado con <code>LOST_ERROR = 1.0</code> para notar cuando
+                el robot está realmente perdido.
+            </p>
+            <p>
+                Con eso monté la parte adaptativa. Si hay degeneración, pérdida o la nube está muy dispersa
+                (<code>spread &gt; 3.0</code>), subo <code>target_n</code> hacia <code>N_MAX</code>; cuando
+                ya está bien concentrada y <code>n_eff</code> es sano, la voy bajando hacia
+                <code>N_MIN</code> para ahorrar cálculo. Cuando toca reiniciar porque la nube ha degenerado
+                o el robot se ha perdido, no borro todas las partículas: me quedo con una quinta parte de las
+                que mejor encajan y el resto las vuelvo a repartir al azar por sitios libres del mapa.
+                Cuando no hace falta reiniciar, hago el remuestreo normal para elegir las partículas nuevas
+                de forma más repartida y sin que salgan siempre las mismas por casualidad.
+            </p>
+            <p>
+                Para sacar la pose estimada (<code>estimate_pose</code>), hago la media ponderada de
+                <code>x</code> e <code>y</code>, y para el ángulo uso la media de senos y cosenos porque
+                promediar radianes a pelo cerca de <code>pi</code> y <code>-pi</code> da cualquier cosa. En
+                cada iteración mando la posición con <code>WebGUI.showPosition</code> y las partículas con
+                <code>WebGUI.showParticles</code>, aplicando una raíz y <code>np.clip</code> a los pesos
+                visibles para que no desaparezcan de la pantalla.
+            </p>
+            <p>
+                Al hacer pruebas de kidnap, al principio se relanzaban partículas pero tardaba o no terminaba
+                de reubicarse bien, y ajustando el umbral de pérdida, el muestreo de haces cada 5 grados y
+                el reinicio parcial conseguí que acabara enganchando de nuevo.
+            </p>
         </section>
 
         <!-- VÍDEOS -->
